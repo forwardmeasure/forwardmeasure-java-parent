@@ -54,7 +54,6 @@ jobs:
           repos=(
             forwardmeasure-java-parent
             forwardmeasure-java-core
-            forwardmeasure-presentation-system
             forwardmeasure-testcontainers
             forwardmeasure-database-migrations
             forwardmeasure-object-storage
