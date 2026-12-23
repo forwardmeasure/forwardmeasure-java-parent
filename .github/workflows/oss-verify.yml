@@ -1,0 +1,97 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Reusable CI verification workflow for public Apache-2.0 ForwardMeasure Java repositories.
+# Builds the pushed repository alongside its public Apache-2.0 upstream dependencies only
+# (zero private repositories, zero private tokens required).
+# Uses self-hosted runners by default to match organisation CI policy (never incurs hosted billing).
+name: OSS Verify
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: Name of the public OSS repository (e.g. forwardmeasure-jpa)
+        required: true
+        type: string
+      run_tests:
+        description: Whether to run unit tests (default true)
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: [self-hosted, linux, x64, forwardmeasure-test]
+    concurrency:
+      group: oss-verify-${{ inputs.repository }}-${{ github.ref }}
+      cancel-in-progress: true
+    timeout-minutes: 120
+    steps:
+      - name: Check out public OSS stack
+        shell: bash
+        env:
+          PUSHED_REPO: ${{ inputs.repository }}
+          PUSHED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          repos=(
+            forwardmeasure-java-parent
+            forwardmeasure-java-core
+            forwardmeasure-presentation-system
+            forwardmeasure-testcontainers
+            forwardmeasure-database-migrations
+            forwardmeasure-object-storage
+            forwardmeasure-jpa
+            forwardmeasure-authzen
+          )
+          for repo in "${repos[@]}"; do
+            ref=develop
+            [ "$repo" = "$PUSHED_REPO" ] && ref="$PUSHED_SHA"
+            dir="$GITHUB_WORKSPACE/$repo"
+            if [ ! -d "$dir/.git" ]; then
+              rm -rf "$dir"
+              git init -q "$dir"
+            fi
+            git -C "$dir" fetch -q --depth 1 "https://github.com/forwardmeasure/$repo.git" "$ref"
+            git -C "$dir" checkout -q --force FETCH_HEAD
+            git -C "$dir" clean -q -ffdx
+            echo "$repo $(git -C "$dir" rev-parse --short HEAD)"
+          done
+
+      - name: Build and verify ${{ inputs.repository }}
+        shell: bash
+        env:
+          PUSHED_REPO: ${{ inputs.repository }}
+          RUN_TESTS: ${{ inputs.run_tests }}
+        run: |
+          set -euo pipefail
+          export TMPDIR="${HOME}/.cache/oss-verify-tmp"
+          mkdir -p "$TMPDIR"
+          mvn -B -f forwardmeasure-java-parent/pom.xml -N -Dplatform.policy.bootstrap=true install
+          mvn -B -f forwardmeasure-java-parent/pom.xml -pl forwardmeasure-java-policy-maven-plugin -Dplatform.policy.bootstrap=true install
+          test_flag="-DskipTests"
+          [ "$RUN_TESTS" = "true" ] && test_flag=""
+          mvn -B -f forwardmeasure-java-parent/pom.xml -DskipTests install
+          mvn -B -f forwardmeasure-java-core/pom.xml -DskipTests install
+          if [ "$PUSHED_REPO" != "forwardmeasure-java-parent" ] && [ "$PUSHED_REPO" != "forwardmeasure-java-core" ]; then
+            mvn -B -f "$PUSHED_REPO/pom.xml" $test_flag -DskipITs verify
+          else
+            mvn -B -f "$PUSHED_REPO/pom.xml" $test_flag -DskipITs verify
+          fi

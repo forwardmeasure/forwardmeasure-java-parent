@@ -49,9 +49,21 @@
     <url>https://github.com/forwardmeasure/forwardmeasure-java-parent/issues</url>
   </issueManagement>
 
+  <organization>
+    <name>ForwardMeasure, Inc.</name>
+    <url>https://github.com/forwardmeasure</url>
+  </organization>
+
+  <developers>
+    <developer>
+      <id>forwardmeasure</id>
+      <name>ForwardMeasure Engineering</name>
+      <organization>ForwardMeasure, Inc.</organization>
+      <organizationUrl>https://github.com/forwardmeasure</organizationUrl>
+    </developer>
+  </developers>
+
   <properties>
-    <!-- The JDK release file includes vendor, patch version and architecture in cache inputs. -->
-    <maven.build.cache.input.jdk>${java.home}/release</maven.build.cache.input.jdk>
     <revision>1.1.0</revision>
     <!-- Itineris versions on its own line (2.x: the Itineris engine generation). -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -84,7 +96,7 @@
     <pekko.persistence.cassandra.version>1.1.0</pekko.persistence.cassandra.version>
     <camel.version>4.23.0</camel.version>
     <spark.version>4.2.0</spark.version>
-    <!-- Spark is the runtime for Spark modules, like a framework: forwardmeasure-platform-spark-bom
+    <!-- Spark is the runtime for Spark modules, like a framework: forwardmeasure-java-spark-bom
          pins, ahead of the libraries BOM, the families Spark 4.2.0 is built and tested against
          (values from org.apache.spark:spark-parent_2.13:4.2.0). Spark publishes no BOM, and its
          parent POM cannot be imported as one (it marks Guava/Protobuf/Jetty provided and JDBC
@@ -140,7 +152,7 @@
     <paho.mqtt.version>1.2.5</paho.mqtt.version>
     <rabbitmq.version>5.30.0</rabbitmq.version>
     <qpid.jms.version>2.11.0</qpid.jms.version>
-    <!-- Baseline = the lowest runtime: Quarkus manages no Lettuce, so forwardmeasure-platform-quarkus-bom
+    <!-- Baseline = the lowest runtime: Quarkus manages no Lettuce, so forwardmeasure-java-quarkus-bom
          pins lettuce.quarkus.version (6.x, the line that runs on Quarkus's Netty 4.1); Spring and
          Micronaut ship 7.x. -->
     <lettuce.version>6.5.5.RELEASE</lettuce.version>
@@ -174,7 +186,7 @@
     <!--
     Version properties for libraries a framework also manages (Netty, Jackson, gRPC, Hibernate, …)
     are the NEUTRAL BASELINE: the lowest version among the three framework BOMs. They feed only
-    forwardmeasure-platform-libraries-bom (framework-neutral modules, and gap-filling after a
+    forwardmeasure-java-libraries-bom (framework-neutral modules, and gap-filling after a
     framework's own BOM). Framework modules always run their framework's own version.
     -->
     <netty.version>4.1.139.Final</netty.version>
@@ -226,7 +238,7 @@
     <!--
     2026-09-16: bumped to 5.1.5 (latest, confirmed via Maven Central metadata) - retrying the
     5.1.0->5.1.3 revert documented below, this time managing io.micronaut.jaxrs:* as its own
-    explicit, separately-versioned BOM (see forwardmeasure-platform-micronaut-bom's own pom -
+    explicit, separately-versioned BOM (see forwardmeasure-java-micronaut-bom's own pom -
     micronaut-jaxrs-bom is now imported there explicitly, ahead of micronaut-platform, so its pins
     win for the jaxrs artifact family regardless of what micronaut-platform's own internal
     dependencyManagement says) instead of relying on whatever micronaut-platform implicitly pulls in
@@ -368,7 +380,7 @@
     <jaxb-runtime.version>4.0.9</jaxb-runtime.version>
     <!-- Deliberate: json-schema-validator 3.x is built on Jackson 3 (tools.jackson) and only accepts
          Jackson 3 nodes; our code (openworkflow-definition, FEI worker-common, schema tests) is on
-         Jackson 2. Kept on the 2.x line everywhere; forwardmeasure-platform-micronaut-bom pins it
+         Jackson 2. Kept on the 2.x line everywhere; forwardmeasure-java-micronaut-bom pins it
          over Micronaut's 3.x (nothing here uses Micronaut's own JSON Schema module). -->
     <json.schema.validator.version>2.0.8</json.schema.validator.version>
     <jsr305.version>3.0.2</jsr305.version>
