@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements. See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License. You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.forwardmeasure.build</groupId>
+        <artifactId>forwardmeasure-java-parent</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>forwardmeasure-java-micronaut-bom</artifactId>
+    <packaging>pom</packaging>
+    <name>ForwardMeasure Java :: Micronaut BOM</name>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Deliberate: no compile-time serializer generation. Micronaut Serde 3.2.x generates
+                 "simple shape" serializers (an optimisation) whose code uses raw types and unchecked
+                 calls, which fails -Xlint:all -Werror. Without the Java source generator on the
+                 processor path, Serde uses its standard introspection-based serializers. -->
+            <dependency>
+                <groupId>io.micronaut.serde</groupId>
+                <artifactId>micronaut-serde-processor</artifactId>
+                <version>${micronaut.serde.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>io.micronaut.sourcegen</groupId>
+                        <artifactId>micronaut-sourcegen-generator-java</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <!-- Deliberate override (see json.schema.validator.version): stay on the Jackson 2 line. -->
+            <dependency>
+                <groupId>com.networknt</groupId>
+                <artifactId>json-schema-validator</artifactId>
+                <version>${json.schema.validator.version}</version>
+            </dependency>
+            <!--
+                Imported explicitly and BEFORE micronaut-platform below, on purpose: io.micronaut.jaxrs:*
+                (micronaut-jaxrs-server/-server-security/-processor/-common/-client) is a separate
+                artifact family that does not publish in lockstep with micronaut.platform.version - see
+                the parent pom's own micronaut.jaxrs.version property comment for the full rationale and
+                history (a 2026-09 revert this explicit-import approach is meant to avoid repeating). For
+                Maven's own <dependencyManagement> import-precedence rule, the FIRST import of a given
+                artifact coordinate wins over later ones - so this must stay listed before the
+                micronaut-platform import, which also carries its own (today identical, but not
+                guaranteed to stay identical) internal management for the same jaxrs artifacts.
+            -->
+            <dependency>
+                <groupId>io.micronaut.jaxrs</groupId>
+                <artifactId>micronaut-jaxrs-bom</artifactId>
+                <version>${micronaut.jaxrs.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.micronaut.serde</groupId>
+                <artifactId>micronaut-serde-bom</artifactId>
+                <version>${micronaut.serde.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.micronaut.platform</groupId>
+                <artifactId>micronaut-platform</artifactId>
+                <version>${micronaut.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- After the framework BOM: fills only what the framework does not manage. -->
+            <dependency>
+                <groupId>com.forwardmeasure.build</groupId>
+                <artifactId>forwardmeasure-java-libraries-bom</artifactId>
+                <version>${project.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <configuration><flattenMode>bom</flattenMode></configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

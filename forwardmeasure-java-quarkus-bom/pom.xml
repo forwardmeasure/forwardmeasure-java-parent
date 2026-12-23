@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements. See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License. You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.forwardmeasure.build</groupId>
+        <artifactId>forwardmeasure-java-parent</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>forwardmeasure-java-quarkus-bom</artifactId>
+    <packaging>pom</packaging>
+    <name>ForwardMeasure Java :: Quarkus BOM</name>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Deliberate override: Quarkus manages plexus-utils 3.x, which still carries the
+                 org.codehaus.plexus.util.xml classes that plexus-xml (libraries BOM) also ships ->
+                 duplicate classes. 4.x dropped them in favour of plexus-xml, as Maven 3.9 itself does. -->
+            <dependency>
+                <groupId>org.codehaus.plexus</groupId>
+                <artifactId>plexus-utils</artifactId>
+                <version>${plexus-utils.version}</version>
+            </dependency>
+            <!-- Deliberate override: Quarkus manages opensearch-testcontainers 2.x, which has no
+                 org.opensearch.testcontainers.OpenSearchContainer; our OpenSearch test support uses 4.x. -->
+            <dependency>
+                <groupId>org.opensearch</groupId>
+                <artifactId>opensearch-testcontainers</artifactId>
+                <version>${opensearch-testcontainers.version}</version>
+            </dependency>
+            <!-- Deliberate override: Quarkus manages an older Apicurio SDK (3.1.x); the SDK matches the
+                 deployed registry (3.3.x), so every runtime uses apicurio-registry.version. -->
+            <dependency>
+                <groupId>io.apicurio</groupId>
+                <artifactId>apicurio-registry-java-sdk</artifactId>
+                <version>${apicurio-registry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.apicurio</groupId>
+                <artifactId>apicurio-registry-java-sdk-adapter-jdk</artifactId>
+                <version>${apicurio-registry.version}</version>
+            </dependency>
+            <!-- Deliberate override: Quarkus manages no Lettuce, so the libraries BOM would fill in a
+                 7.x Lettuce that needs Netty 4.2, while Quarkus runs Netty 4.1. Pin the 6.x line. -->
+            <dependency>
+                <groupId>io.lettuce</groupId>
+                <artifactId>lettuce-core</artifactId>
+                <version>${lettuce.quarkus.version}</version>
+            </dependency>
+            <!-- Deliberate override: Quarkus manages Guava 33.6.0 but keeps its dependencies at older
+                 releases (failureaccess 1.0.1, j2objc-annotations 2.8). Use the versions that Guava
+                 release declares; they are set beside guava.version in the platform POM. -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>failureaccess</artifactId>
+                <version>${guava.failureaccess.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.j2objc</groupId>
+                <artifactId>j2objc-annotations</artifactId>
+                <version>${guava.j2objc.version}</version>
+            </dependency>
+            <!-- GAX from our Google Cloud BOM calls NetHttpTransport.Builder.setSecurityProvider.
+                 Quarkus's HTTP client 1.47.1 lacks it. Keep the entire HTTP client family aligned
+                 with Google Cloud instead of mixing a new GAX with the old transport. -->
+            <dependency>
+                <groupId>com.google.http-client</groupId>
+                <artifactId>google-http-client-bom</artifactId>
+                <version>${google.http-client.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-bom</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- After the framework BOM: fills only what the framework does not manage. -->
+            <dependency>
+                <groupId>com.forwardmeasure.build</groupId>
+                <artifactId>forwardmeasure-java-libraries-bom</artifactId>
+                <version>${project.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <configuration><flattenMode>bom</flattenMode></configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

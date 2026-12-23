@@ -1,0 +1,1521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements. See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License. You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.forwardmeasure.build</groupId>
+  <artifactId>forwardmeasure-java-parent</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+
+  <name>ForwardMeasure Java Parent</name>
+  <description>Public Apache-2.0 Maven parent, plugin versions, third-party BOMs and build policy plugin for ForwardMeasure Java repositories</description>
+  <url>https://github.com/forwardmeasure/forwardmeasure-java-parent</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:git:https://github.com/forwardmeasure/forwardmeasure-java-parent.git</connection>
+    <developerConnection>scm:git:git@github.com:forwardmeasure/forwardmeasure-java-parent.git</developerConnection>
+    <url>https://github.com/forwardmeasure/forwardmeasure-java-parent</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/forwardmeasure/forwardmeasure-java-parent/issues</url>
+  </issueManagement>
+
+  <properties>
+    <!-- The JDK release file includes vendor, patch version and architecture in cache inputs. -->
+    <maven.build.cache.input.jdk>${java.home}/release</maven.build.cache.input.jdk>
+    <revision>1.1.0</revision>
+    <!-- Itineris versions on its own line (2.x: the Itineris engine generation). -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <project.build.outputTimestamp>1980-01-01T00:00:02Z</project.build.outputTimestamp>
+    <maven.compiler.release>25</maven.compiler.release>
+
+    <jackson.version>2.21.5</jackson.version>
+    <slf4j.version>2.0.18</slf4j.version>
+    <junit.version>6.0.3</junit.version>
+    <rest-assured.version>6.0.1</rest-assured.version>
+    <testcontainers.version>2.0.5</testcontainers.version>
+    <jakarta.inject.version>2.0.1</jakarta.inject.version>
+    <jakarta.persistence.version>3.2.0</jakarta.persistence.version>
+    <jakarta.cdi.version>4.1.0</jakarta.cdi.version>
+    <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+    <jakarta.ws.rs.version>3.1.0</jakarta.ws.rs.version>
+    <jakarta.transaction.version>2.0.1</jakarta.transaction.version>
+    <jakarta.validation.version>3.1.1</jakarta.validation.version>
+    <postgresql.version>42.7.13</postgresql.version>
+    <keycloak.version>26.8.1</keycloak.version>
+    <hibernate.version>7.4.5.Final</hibernate.version>
+    <scala.binary.version>2.13</scala.binary.version>
+    <scala.version>2.13.16</scala.version>
+    <typesafe.config.version>1.4.9</typesafe.config.version>
+    <pekko.version>1.7.1</pekko.version>
+    <pekko.projection.version>1.1.0</pekko.projection.version>
+    <pekko.management.version>1.2.1</pekko.management.version>
+    <pekko.persistence.jdbc.version>1.3.0</pekko.persistence.jdbc.version>
+    <pekko.persistence.cassandra.version>1.1.0</pekko.persistence.cassandra.version>
+    <camel.version>4.23.0</camel.version>
+    <spark.version>4.2.0</spark.version>
+    <!-- Spark is the runtime for Spark modules, like a framework: forwardmeasure-platform-spark-bom
+         pins, ahead of the libraries BOM, the families Spark 4.2.0 is built and tested against
+         (values from org.apache.spark:spark-parent_2.13:4.2.0). Spark publishes no BOM, and its
+         parent POM cannot be imported as one (it marks Guava/Protobuf/Jetty provided and JDBC
+         drivers test-scoped for its own assembly). Update these with spark.version. -->
+    <spark.netty.version>4.2.13.Final</spark.netty.version>
+    <spark.jackson.version>2.21.2</spark.jackson.version>
+    <spark.jersey.version>3.1.11</spark.jersey.version>
+    <spark.scala.version>2.13.18</spark.scala.version>
+    <spark.antlr4.version>4.13.1</spark.antlr4.version>
+    <!-- Jersey 3.1.11 is built on HK2 3.x ([3.0,4)) and this Javassist; the libraries BOM's HK2 4
+         follows the frameworks' Jersey 4. Values from org.glassfish.jersey:project:3.1.11. -->
+    <spark.hk2.version>3.0.6</spark.hk2.version>
+    <spark.javassist.version>3.30.2-GA</spark.javassist.version>
+    <cassandra.java.driver.version>4.19.3</cassandra.java.driver.version>
+    <!-- Neutral gap-fill pins from the current framework BOMs: Caffeine/JCTools from Quarkus,
+         lowest Log4j family from Spring, and OpenSearch REST from Micronaut. -->
+    <caffeine.version>3.2.4</caffeine.version>
+    <jctools.version>4.0.5</jctools.version>
+    <log4j.version>2.25.5</log4j.version>
+    <opensearch-rest-client.version>3.7.0</opensearch-rest-client.version>
+    <!-- Compile-time API annotations omitted transitively by Cassandra's provided dependency. -->
+    <jcip.annotations.version>1.0-1</jcip.annotations.version>
+    <!-- Keep optional engine reporters aligned with the existing Dropwizard 4.x core. -->
+    <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
+    <!-- Itineris graph engine (forwardmeasure-itineris). TinkerPop moves to 4.0 with the engine's
+         TinkerPop 4 migration. -->
+    <tinkerpop.version>3.8.2</tinkerpop.version>
+    <hppc.version>0.10.0</hppc.version>
+    <vavr.version>1.0.1</vavr.version>
+    <commons-configuration2.version>2.15.1</commons-configuration2.version>
+    <jts.version>1.18.0</jts.version>
+    <spatial4j.version>0.8</spatial4j.version>
+    <!-- Spatial4j's optional JSON parser, needed for GeoJSON shapes. -->
+    <noggit.version>0.8</noggit.version>
+    <junit-pioneer.version>2.3.0</junit-pioneer.version>
+    <commons-math3.version>3.6.1</commons-math3.version>
+    <checkerframework.version>4.3.1</checkerframework.version>
+    <commons.io.version>2.22.0</commons.io.version>
+    <grpc.version>1.81.0</grpc.version>
+    <protobuf.version>4.34.1</protobuf.version>
+    <protoc.jar.version>3.11.4</protoc.jar.version>
+    <guava.version>33.6.0-jre</guava.version>
+    <!-- Guava's own dependencies, at the versions this Guava release declares (guava-parent's
+         failureaccess.version and j2objc.version). guava-bom does not manage them, and Quarkus's BOM
+         pairs its Guava with older ones, so they are pinned here: change them with guava.version. -->
+    <guava.failureaccess.version>1.0.3</guava.failureaccess.version>
+    <guava.j2objc.version>3.1</guava.j2objc.version>
+    <gson.version>2.13.2</gson.version>
+    <errorprone.annotations.version>2.50.0</errorprone.annotations.version>
+    <lz4.java.version>1.11.4</lz4.java.version>
+    <jnats.version>2.26.4</jnats.version>
+    <bouncycastle.version>1.86</bouncycastle.version>
+    <paho.mqtt.version>1.2.5</paho.mqtt.version>
+    <rabbitmq.version>5.30.0</rabbitmq.version>
+    <qpid.jms.version>2.11.0</qpid.jms.version>
+    <!-- Baseline = the lowest runtime: Quarkus manages no Lettuce, so forwardmeasure-platform-quarkus-bom
+         pins lettuce.quarkus.version (6.x, the line that runs on Quarkus's Netty 4.1); Spring and
+         Micronaut ship 7.x. -->
+    <lettuce.version>6.5.5.RELEASE</lettuce.version>
+    <pulsar.version>4.2.4</pulsar.version>
+    <aws.sdk.version>2.54.3</aws.sdk.version>
+    <!-- google.pubsub.version (a standalone pin) removed 2026-09-14: this and
+         forwardmeasure-object-storage-gcs's own separately-imported com.google.cloud:libraries-bom
+         (26.79.0) pinned google-cloud-pubsub and google-cloud-storage independently, which never
+         actually converged until a module (openworkflow-operation-adapter-quarkus) first depended on
+         both - the same bug shape as the animal-sniffer-annotations fix below, recurring. Fixed at
+         the root instead of with another one-off pin: import libraries-bom here too, the same
+         version object-storage already uses, so both families resolve from one consistent source
+         platform-wide. Verified against the actual cached BOM chain (libraries-bom 26.79.0 ->
+         google-cloud-bom 0.260.0 -> google-cloud-pubsub-bom 1.150.0 / google-cloud-storage-bom
+         2.64.1) before applying - pubsub moves from 1.152.0 to 1.150.0, a two-patch-version
+         difference, not a real compatibility risk. -->
+    <google.cloud.libraries.version>26.90.0</google.cloud.libraries.version>
+    <google.http-client.version>2.2.0</google.http-client.version>
+    <google.common.protos.version>2.71.0</google.common.protos.version>
+    <opentelemetry.version>1.62.0</opentelemetry.version>
+    <asm.version>9.10.1</asm.version>
+    <ibm.mq.version>10.0.1.0</ibm.mq.version>
+    <!-- Solace 10.29+ requires Netty 4.2 APIs. Neutral modules must also run with
+         Quarkus's Netty 4.1; 10.28.3 is the compatible Jakarta Messaging line. -->
+    <solace.jms.version>10.28.3</solace.jms.version>
+    <cloudevents.version>5.1.0</cloudevents.version>
+    <cron-utils.version>9.2.1</cron-utils.version>
+    <hikaricp.version>7.0.2</hikaricp.version>
+    <hdrhistogram.version>2.2.2</hdrhistogram.version>
+    <spotbugs-annotations.version>4.10.3</spotbugs-annotations.version>
+    <!--
+    Version properties for libraries a framework also manages (Netty, Jackson, gRPC, Hibernate, …)
+    are the NEUTRAL BASELINE: the lowest version among the three framework BOMs. They feed only
+    forwardmeasure-platform-libraries-bom (framework-neutral modules, and gap-filling after a
+    framework's own BOM). Framework modules always run their framework's own version.
+    -->
+    <netty.version>4.1.139.Final</netty.version>
+    <reactive-streams.version>1.0.4</reactive-streams.version>
+    <kafka.version>4.2.1</kafka.version>
+    <jnr-ffi.version>2.3.3</jnr-ffi.version>
+    <jnr-constants.version>0.11.2</jnr-constants.version>
+    <commons-lang3.version>3.20.0</commons-lang3.version>
+    <commons-text.version>1.15.0</commons-text.version>
+    <saxon.version>13.1</saxon.version>
+    <commons-compress.version>1.28.0</commons-compress.version>
+    <icu4j.version>78.3</icu4j.version>
+    <jayway-json-path.version>2.10.0</jayway-json-path.version>
+    <httpclient5.version>5.6.4</httpclient5.version>
+    <!-- Apicurio Registry Java SDK; matches the platform's registry (environments/image-versions.yaml). -->
+    <apicurio-registry.version>3.3.3</apicurio-registry.version>
+    <!-- Align HK2 with the existing Jersey 4.0.2 parent; Spark also declares HK2 directly. -->
+    <hk2.version>4.0.3</hk2.version>
+    <jersey.version>4.0.2</jersey.version>
+    <jboss.logging.version>3.6.3.Final</jboss.logging.version>
+    <jakarta.xml.bind.version>4.0.5</jakarta.xml.bind.version>
+    <hibernate-validator.version>9.1.3.Final</hibernate-validator.version>
+    <expressly.version>6.0.0</expressly.version>
+    <!-- Families that only the framework BOMs used to manage (back when the platform parent
+         imported all three); now managed for neutral modules explicitly. Baselines as elsewhere. -->
+    <jackson3.version>3.1.5</jackson3.version>
+    <httpcore5.version>5.4.3</httpcore5.version>
+    <commons-collections4.version>4.6.0</commons-collections4.version>
+    <kiota.version>1.10.2</kiota.version>
+    <!-- Baseline = Quarkus's Vert.x (the only framework that manages it). -->
+    <vertx.version>4.5.35</vertx.version>
+    <jakarta.el.version>6.0.1</jakarta.el.version>
+    <lombok.version>1.18.48</lombok.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    <commons.codec.version>1.21.0</commons.codec.version>
+    <quarkus.platform.version>3.40.1.1</quarkus.platform.version>
+    <quarkus.bootstrap.workspace-discovery>false</quarkus.bootstrap.workspace-discovery>
+    <!--
+    Quarkus receives resolved models from the Maven reactor. Rebuilding effective models during
+    TEST bootstrap mixes flattened parents with unbuilt siblings that still use ${revision},
+    causing non-resolvable parent errors. Keep Quarkus's default model builder, which uses the
+    supplied effective models without rebuilding them. workspace-discovery=false alone does
+    not disable workspace discovery in TEST mode.
+    Keep the same resolver setting in forked test JVMs below.
+    -->
+    <quarkus.bootstrap.effective-model-builder>false</quarkus.bootstrap.effective-model-builder>
+    <spring-boot.version>4.1.1</spring-boot.version>
+    <!--
+    2026-09-16: bumped to 5.1.5 (latest, confirmed via Maven Central metadata) - retrying the
+    5.1.0->5.1.3 revert documented below, this time managing io.micronaut.jaxrs:* as its own
+    explicit, separately-versioned BOM (see forwardmeasure-platform-micronaut-bom's own pom -
+    micronaut-jaxrs-bom is now imported there explicitly, ahead of micronaut-platform, so its pins
+    win for the jaxrs artifact family regardless of what micronaut-platform's own internal
+    dependencyManagement says) instead of relying on whatever micronaut-platform implicitly pulls in
+    for that family. Confirmed via Maven Central metadata that io.micronaut.jaxrs:micronaut-jaxrs-bom
+    still has no release past 5.1.0 - kept pinned there via the new micronaut.jaxrs.version property
+    below, independent of this property from now on.
+
+    Original 5.1.3 revert note, kept for history: io.micronaut.jaxrs:micronaut-jaxrs-server (a
+    separate artifact family from core Micronaut, doesn't publish in lockstep with
+    micronaut.platform.version) had not published a 5.1.3 release at the time. Bumping the platform
+    version alone broke dependency resolution for agent-os-governance-micronaut - re-verify that
+    project specifically against this new 5.1.5 + explicit-jaxrs-BOM combination before considering
+    this closed.
+    -->
+    <micronaut.platform.version>5.2.2</micronaut.platform.version>
+    <!--
+    io.micronaut.jaxrs:* (micronaut-jaxrs-bom/-server/-server-security/-processor/-common/-client)
+    managed as its own explicit, separately-versioned property - confirmed via Maven Central
+    metadata (2026-09-16) that this family's latest published release is still 5.1.0, independent of
+    micronaut.platform.version above. Bump only when a newer io.micronaut.jaxrs:micronaut-jaxrs-bom
+    is actually confirmed published - do not assume it tracks micronaut.platform.version.
+    -->
+    <!-- Micronaut Serde newer than micronaut-platform ships: 3.2.4 generates serializers with raw
+         types (fails -Xlint:all -Werror). Imported ahead of micronaut-platform in the Micronaut BOM. -->
+    <micronaut.serde.version>3.2.5</micronaut.serde.version>
+    <!-- micronaut-platform's own core and validation versions (its micronaut.core.version and
+         micronaut.validation.version): the libraries BOM manages them for modules outside a
+         Micronaut parent that still build Micronaut introspection from source (the platform's
+         shared models). Change them with micronaut.platform.version; MicronautVersionPinsTest
+         (forwardmeasure-platform-micronaut-validation) fails when they differ from what it resolves. -->
+    <micronaut.core.version>5.2.15</micronaut.core.version>
+    <micronaut.validation.version>5.2.1</micronaut.validation.version>
+    <micronaut.jaxrs.version>5.1.0</micronaut.jaxrs.version>
+
+    <maven.clean.version>3.5.0</maven.clean.version>
+    <maven.compiler.version>3.16.0</maven.compiler.version>
+    <maven.resources.version>3.5.0</maven.resources.version>
+    <maven.surefire.version>3.6.0</maven.surefire.version>
+    <maven.failsafe.version>3.6.0</maven.failsafe.version>
+    <!--
+    Test tiers, identical in every repo (profiles below):
+      default / -Punit-tests-only : unit tests only - integration tests (*IT, Failsafe) do not run.
+      -Pfull-suite                : unit and integration tests. Repos may attach more to full-suite
+                                    (e.g. decision-engine's live conformance tests).
+    -DskipTests skips everything in both. (Failsafe 3.6.0 no longer reads skipTests itself, so
+    full-suite makes skipITs follow it.) Set as a property, not an activeByDefault profile: Maven
+    drops a parent's activeByDefault profile whenever any other profile of it is active (e.g.
+    -Pcontainer-image), which would silently change the tier.
+    -->
+    <skipTests>false</skipTests>
+    <skipITs>true</skipITs>
+    <maven.jar.version>3.5.1</maven.jar.version>
+    <maven.install.version>3.2.0</maven.install.version>
+    <maven.deploy.version>3.2.0</maven.deploy.version>
+    <maven.site.version>3.22.0</maven.site.version>
+    <maven.source.version>3.4.0</maven.source.version>
+    <maven.javadoc.version>3.12.0</maven.javadoc.version>
+    <maven.enforcer.version>3.6.3</maven.enforcer.version>
+    <maven.dependency.version>3.11.0</maven.dependency.version>
+    <maven.antrun.version>3.1.0</maven.antrun.version>
+    <jacoco.version>0.8.15</jacoco.version>
+    <!-- Shared Java coverage policy. Products with aggregate checks use these same thresholds. -->
+    <jacoco.minimum.line.coverage>0.85</jacoco.minimum.line.coverage>
+    <jacoco.minimum.branch.coverage>0.85</jacoco.minimum.branch.coverage>
+    <jacoco.maximum.missed.classes>0</jacoco.maximum.missed.classes>
+    <jacoco.module.check.skip>false</jacoco.module.check.skip>
+    <!--
+      Every test JVM (surefire and failsafe) starts with these. Java 25 warns, and a later release
+      will refuse, when a library on the classpath loads native code (jffi, under the Cassandra
+      driver's and the Cloud SQL socket factory's jnr) or uses sun.misc.Unsafe's memory access.
+      jacoco's prepare-agent puts its agent in front of this value, and modules that extend the
+      line write @{argLine} first, so none of them needs to repeat it.
+    -->
+    <argLine>--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow</argLine>
+    <flatten.version>1.8.0</flatten.version>
+    <spotless.version>3.10.4</spotless.version>
+    <!-- 1.37.0 is the latest release, but spotless-maven-plugin (3.10.4, latest) cannot drive it yet:
+         every file fails with InvocationTargetException. 1.36.0 is the newest release that works. -->
+    <google-java-format.version>1.36.0</google-java-format.version>
+    <cyclonedx.version>2.9.3</cyclonedx.version>
+    <jib.version>3.5.2</jib.version>
+    <jandex.version>3.6.0</jandex.version>
+    <maven.shade.version>3.6.2</maven.shade.version>
+    <maven-plugin-api.version>3.9.16</maven-plugin-api.version>
+    <maven-plugin-plugin.version>3.16.0</maven-plugin-plugin.version>
+    <maven-plugin-annotations.version>3.16.0</maven-plugin-annotations.version>
+    <openapi-generator.version>7.26.0</openapi-generator.version>
+    <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+    <fabric8.docker.version>0.49.0</fabric8.docker.version>
+    <nodejs.version>v24.22.0</nodejs.version>
+    <osgi.annotation.bundle.version>2.0.0</osgi.annotation.bundle.version>
+    <container-image.registry>docker.io</container-image.registry>
+    <container-image.group>forwardmeasure</container-image.group>
+    <container-image.tag>${project.version}</container-image.tag>
+    <container-image.build>false</container-image.build>
+    <container-image.push>false</container-image.push>
+    <!-- The one platform images are built for: the deployment clusters run linux/amd64. To build for
+         another (a machine of another architecture, for its own local use), set
+         -Dcontainer-image.buildx.platform=<os/architecture>, in MAVEN_ARGS when build.sh runs Maven.
+         Set to nothing, it selects the daemon's legacy builder. See the build executions in the
+         container-image profile. -->
+    <container-image.buildx.platform>linux/amd64</container-image.buildx.platform>
+    <docker.skip.push>true</docker.skip.push>
+    <!-- Splitting an image's libraries into its layer directories (container-image-layers profile)
+         runs only when images are built; the container-image profile turns it on. -->
+    <container-image.layers.skip>true</container-image.layers.skip>
+    <container-image.base-jre>
+      eclipse-temurin:25-jre-ubi10-minimal@sha256:35f47084a4c1e34636fc8842780d5ca1e85b1b74de139723d1a541137932ddf2
+    </container-image.base-jre>
+    <!-- The Ubuntu-based Temurin JRE the Decision Engine and RAG images have always used, pinned to the
+         digest their images were last built on (eclipse-temurin:25-jre as pulled on 2 Dec 2026). A tag
+         can move between a plan and a build, so every base is named by digest. -->
+    <container-image.base-jre-ubuntu>
+      eclipse-temurin:25-jre@sha256:9d77fb5aea608a432ba5d27f56955e785b8f7f2f646672f702d1c662d4de556c
+    </container-image.base-jre-ubuntu>
+    <!-- Shared product, library and plugin versions; consuming POMs inherit these pins. -->
+    <a2a-java-sdk.version>1.4.0.Final</a2a-java-sdk.version>
+    <aircompressor.version>2.0.3</aircompressor.version>
+    <animal-sniffer-annotations.version>1.28</animal-sniffer-annotations.version>
+    <animal.sniffer.annotations.version>1.28</animal.sniffer.annotations.version>
+    <annotations-api.version>6.0.53</annotations-api.version>
+    <antlr4-runtime.version>4.13.2</antlr4-runtime.version>
+    <!-- TinkerPop 3.8.2's Gremlin grammar is generated with ANTLR 4.9.1. -->
+    <tinkerpop.antlr4-runtime.version>4.9.1</tinkerpop.antlr4-runtime.version>
+    <archunit.version>1.5.1</archunit.version>
+    <azure-sdk.version>1.3.9</azure-sdk.version>
+    <build-helper-maven-plugin.version>3.6.2</build-helper-maven-plugin.version>
+    <byte-buddy.version>1.18.8</byte-buddy.version>
+    <commons-csv.version>1.14.1</commons-csv.version>
+    <commons-logging.version>1.3.6</commons-logging.version>
+    <dependency.check.version>13.0.0</dependency.check.version>
+    <drools.version>10.2.0</drools.version>
+    <duplicate.finder.version>2.0.1</duplicate.finder.version>
+    <exec-maven-plugin.version>3.6.4</exec-maven-plugin.version>
+    <hadoop-client.version>3.5.0</hadoop-client.version>
+    <jackson.jq.version>1.6.5</jackson.jq.version>
+    <jakarta.activation-api.version>2.1.4</jakarta.activation-api.version>
+    <jakarta.json-api.version>2.1.3</jakarta.json-api.version>
+    <jaxb-runtime.version>4.0.9</jaxb-runtime.version>
+    <!-- Deliberate: json-schema-validator 3.x is built on Jackson 3 (tools.jackson) and only accepts
+         Jackson 3 nodes; our code (openworkflow-definition, FEI worker-common, schema tests) is on
+         Jackson 2. Kept on the 2.x line everywhere; forwardmeasure-platform-micronaut-bom pins it
+         over Micronaut's 3.x (nothing here uses Micronaut's own JSON Schema module). -->
+    <json.schema.validator.version>2.0.8</json.schema.validator.version>
+    <jsr305.version>3.0.2</jsr305.version>
+    <kotlin-stdlib.version>2.3.21</kotlin-stdlib.version>
+    <kubernetes.client.version>7.8.0</kubernetes.client.version>
+    <langchain4j.version>1.23.0</langchain4j.version>
+    <langchain4j.integrations.version>1.23.0-beta33</langchain4j.integrations.version>
+    <langchain4j.opensearch-client.version>2.9.0</langchain4j.opensearch-client.version>
+    <!-- Explicit compatibility pins; consuming overrides must give their reason. -->
+    <lettuce.quarkus.version>6.5.5.RELEASE</lettuce.quarkus.version>
+    <liquibase.cassandra.version>5.0.4</liquibase.cassandra.version>
+    <liquibase.version>4.33.0</liquibase.version>
+    <logback.version>1.5.37</logback.version>
+    <mcp-java-sdk.version>2.0.1</mcp-java-sdk.version>
+    <!-- ORAS Java SDK (CNCF ORAS project, Apache-2.0): pushes and pulls OCI artifacts (AgentOS's
+         agent bundles) to and from any OCI distribution registry. Its runtime dependencies (Jackson
+         3, Caffeine, Bouncy Castle, Commons Compress, zstd-jni, Micrometer) are pinned here too. -->
+    <oras-java-sdk.version>0.9.1</oras-java-sdk.version>
+    <nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
+    <http-message-signatures.version>1.8</http-message-signatures.version>
+    <openai-java.version>4.91.0</openai-java.version>
+    <opencsv.version>5.12.0</opencsv.version>
+    <opensearch-java.version>3.9.0</opensearch-java.version>
+    <opensearch-testcontainers.version>4.1.0</opensearch-testcontainers.version>
+    <osgi-resource-locator.version>3.0.0</osgi-resource-locator.version>
+    <paranamer.version>2.8.3</paranamer.version>
+    <parsson.version>1.1.9</parsson.version>
+    <pekko.connectors.kafka.version>1.2.0</pekko.connectors.kafka.version>
+    <plexus-xml.version>3.1.0</plexus-xml.version>
+    <plexus-utils.version>4.1.0</plexus-utils.version>
+    <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
+    <serverlessworkflow.sdk.version>7.35.3.Final</serverlessworkflow.sdk.version>
+    <snakeyaml.version>2.4</snakeyaml.version>
+    <snappy-java.version>1.1.10.11</snappy-java.version>
+    <swagger-annotations.version>1.6.16</swagger-annotations.version>
+    <xz.version>1.12</xz.version>
+    <zookeeper.version>3.9.6</zookeeper.version>
+    <zstd-jni.version>1.5.7-16</zstd-jni.version>
+  </properties>
+
+  <!--
+  <repositories>
+    <repository>
+      <id>github</id>
+      <name>ForwardMeasure GitHub Packages</name>
+      <url>https://maven.pkg.github.com/forwardmeasure/*</url>
+      <releases>
+        <enabled>true</enabled>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+-->
+
+  <!--
+  Only this repo's own modules - no sibling repos (testcontainers, database-migrations, jpa,
+  object-storage, nlp, entity-matching, openworkflow, platform-operations). Those used to be
+  listed here directly, but that made this pom BOTH the shared parent every module inherits from
+  AND a mega-reactor aggregating the whole ecosystem - and Quarkus's own bootstrap resolver
+  (quarkus-bootstrap-maven-resolver, used for quarkus:dev and generate-code-tests) discovers its
+  "workspace" by walking up the <parent> chain to the topmost pom and then treats every <module>
+  reachable from there as local, reading each one's RAW un-flattened source pom.xml directly
+  instead of its properly-flattened, installed artifact. Since every module in every one of these
+  repos has this pom as an ancestor, that meant ANY Quarkus module build anywhere in the ecosystem
+  could fail on an unrelated sibling repo's un-flattened ${revision} parent reference - confirmed
+  live via -X debug output tracing a build failure in forwardmeasure-openworkflow straight back to
+  forwardmeasure-jpa's raw source pom, even though the actual, correctly-flattened
+  forwardmeasure-jpa-tenancy:1.0.0 artifact was already resolving fine through normal Maven.
+  The cross-repo compatibility-verification reactor this used to also serve (see README.md and
+  .github/workflows/platform-verify.yml) still exists - it just lives in reactor.xml now, which
+  is not anyone's parent, so Quarkus's workspace walk never reaches it.
+  -->
+  <modules>
+    <module>forwardmeasure-java-policy-maven-plugin</module>
+    <module>forwardmeasure-java-libraries-bom</module>
+    <module>forwardmeasure-java-quarkus-bom</module>
+    <module>forwardmeasure-java-spring-bom</module>
+    <module>forwardmeasure-java-micronaut-bom</module>
+    <module>forwardmeasure-java-spark-bom</module>
+    <module>parents/neutral</module>
+    <module>parents/quarkus</module>
+    <module>parents/spring</module>
+    <module>parents/micronaut</module>
+  </modules>
+
+  <!-- No internal ForwardMeasure dependencies live in forwardmeasure-java-parent.
+       Third-party versions live in forwardmeasure-java-{libraries,quarkus,spring,micronaut,spark}-bom. -->
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>com.google.cloud.tools</groupId>
+          <artifactId>jib-maven-plugin</artifactId>
+          <version>${jib.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-maven-plugin</artifactId>
+          <version>${quarkus.platform.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-maven-plugin</artifactId>
+          <version>${spring-boot.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>${maven.shade.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven.clean.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-antrun-plugin</artifactId>
+          <version>${maven.antrun.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven.compiler.version}</version>
+          <configuration>
+            <release>${maven.compiler.release}</release>
+            <parameters>true</parameters>
+            <showWarnings>true</showWarnings>
+            <!-- Resolve annotation-processor paths (and their transitive dependencies) through the
+                 module's dependency management: a versionless processor then runs at the version its
+                 framework/libraries BOM manages, with that BOM's matching core libraries. -->
+            <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
+            <annotationProcessorPaths>
+              <path>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+              </path>
+              <path>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+              </path>
+              <path>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok-mapstruct-binding</artifactId>
+                <version>${lombok-mapstruct-binding.version}</version>
+              </path>
+            </annotationProcessorPaths>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven.resources.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven.surefire.version}</version>
+          <configuration>
+            <!--
+              @QuarkusTest application classes are loaded by QuarkusClassLoader, which the JaCoCo
+              agent is told to skip (see jacoco-maven-plugin below); quarkus-jacoco, a test
+              dependency of each Quarkus deployment leaf, records them instead. These properties
+              make it merge into the same per-module jacoco.exec the agent writes, so module checks,
+              aggregates and require-coverage-data see one data file. Unused outside Quarkus leaves.
+            -->
+            <systemPropertyVariables>
+              <quarkus.bootstrap.effective-model-builder>${quarkus.bootstrap.effective-model-builder}</quarkus.bootstrap.effective-model-builder>
+              <quarkus.jacoco.data-file>${project.build.directory}/jacoco.exec</quarkus.jacoco.data-file>
+              <quarkus.jacoco.reuse-data-file>true</quarkus.jacoco.reuse-data-file>
+              <quarkus.jacoco.report>false</quarkus.jacoco.report>
+            </systemPropertyVariables>
+            <!--
+              Tests must never reach the developer's real cluster. Fabric8 (new ConfigBuilder(),
+              new KubernetesClientBuilder().build()) auto-loads $KUBECONFIG / ~/.kube/config and
+              runs its exec credential plugin (gcloud) even when a test overrides the master URL.
+              Point it at a file that does not exist; tests that need a cluster set the `kubeconfig`
+              system property (which takes precedence) to their own K3s/fixture kubeconfig.
+            -->
+            <environmentVariables>
+              <KUBECONFIG>${project.build.directory}/no-kubeconfig</KUBECONFIG>
+            </environmentVariables>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <version>${maven.failsafe.version}</version>
+          <configuration>
+            <systemPropertyVariables>
+              <quarkus.bootstrap.effective-model-builder>${quarkus.bootstrap.effective-model-builder}</quarkus.bootstrap.effective-model-builder>
+            </systemPropertyVariables>
+            <!-- Same isolation as surefire above. -->
+            <environmentVariables>
+              <KUBECONFIG>${project.build.directory}/no-kubeconfig</KUBECONFIG>
+            </environmentVariables>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven.jar.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>${maven.install.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>${maven.deploy.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>${maven.site.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>${maven.source.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>${maven.javadoc.version}</version>
+          <configuration>
+            <doclint>all,-missing</doclint>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>${maven.enforcer.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>${maven.dependency.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <version>${jacoco.version}</version>
+          <configuration>
+            <!-- quarkus-jacoco instruments @QuarkusTest classes; the agent must not do it twice. -->
+            <exclClassLoaders>*QuarkusClassLoader</exclClassLoaders>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>flatten-maven-plugin</artifactId>
+          <version>${flatten.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.smallrye</groupId>
+          <artifactId>jandex-maven-plugin</artifactId>
+          <version>${jandex.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>com.diffplug.spotless</groupId>
+          <artifactId>spotless-maven-plugin</artifactId>
+          <version>${spotless.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.cyclonedx</groupId>
+          <artifactId>cyclonedx-maven-plugin</artifactId>
+          <version>${cyclonedx.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-plugin-plugin</artifactId>
+          <version>${maven-plugin-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.openapitools</groupId>
+          <artifactId>openapi-generator-maven-plugin</artifactId>
+          <version>${openapi-generator.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>com.github.eirslett</groupId>
+          <artifactId>frontend-maven-plugin</artifactId>
+          <version>${frontend-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.fabric8</groupId>
+          <artifactId>docker-maven-plugin</artifactId>
+          <version>${fabric8.docker.version}</version>
+          <!--
+          Wires docker.skip.push (defaults true above; the push-container-image profile below
+          flips it false when -Dcontainer-image.push=true is passed) into the plugin's actual
+          skipPush parameter. Centralized here, in the shared pluginManagement, so every
+          fabric8-based leaf module across every repo in this ecosystem gets correct push-gating
+          automatically - previously this was declared per-repo (forwardmeasure-openworkflow had
+          its own copy) and several leaf poms (forwardmeasure-nlp's
+          named-entity-recognition-service; forwardmeasure-platform-operations' spring, micronaut
+          and operations-keycloak-theme modules) had no push execution bound at all, so they only
+          ever built images, never pushed them, with no error.
+          -->
+          <configuration>
+            <skipPush>${docker.skip.push}</skipPush>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>com.forwardmeasure.build</groupId>
+          <artifactId>forwardmeasure-java-policy-maven-plugin</artifactId>
+          <version>1.1.0</version>
+        </plugin>
+        <plugin>
+          <groupId>io.quarkus.platform</groupId>
+          <artifactId>quarkus-maven-plugin</artifactId>
+          <version>${quarkus.platform.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.basepom.maven</groupId>
+          <artifactId>duplicate-finder-maven-plugin</artifactId>
+          <version>${duplicate.finder.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>build-helper-maven-plugin</artifactId>
+          <version>${build-helper-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>${exec-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.owasp</groupId>
+          <artifactId>dependency-check-maven</artifactId>
+          <version>${dependency.check.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.xolstice.maven.plugins</groupId>
+          <artifactId>protobuf-maven-plugin</artifactId>
+          <version>${protobuf-maven-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>integration-tests</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-platform-build</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[25,26)</version>
+                </requireJavaVersion>
+                <requireMavenVersion>
+                  <version>[3.9.9,4)</version>
+                </requireMavenVersion>
+                <banDuplicatePomDependencyVersions />
+                <requirePluginVersions>
+                  <unCheckedPluginList>
+                    com.forwardmeasure.build:forwardmeasure-java-policy-maven-plugin</unCheckedPluginList>
+                </requirePluginVersions>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <configuration>
+          <java>
+            <includes>
+              <include>src/main/java/**/*.java</include>
+              <include>src/test/java/**/*.java</include>
+            </includes>
+            <googleJavaFormat>
+              <version>${google-java-format.version}</version>
+              <style>GOOGLE</style>
+              <reflowLongStrings>true</reflowLongStrings>
+              <formatJavadoc>true</formatJavadoc>
+            </googleJavaFormat>
+            <removeUnusedImports />
+            <forbidWildcardImports />
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <id>check-java-format</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <configuration>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+          <updatePomFile>true</updatePomFile>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten-clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>io.smallrye</groupId>
+        <artifactId>jandex-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>make-index</id>
+            <goals>
+              <goal>jandex</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <!-- Bootstrap is only for building/installing the policy plugin before its first use. -->
+    <profile>
+      <id>platform-version-policy</id>
+      <activation><property><name>!platform.policy.bootstrap</name></property></activation>
+      <build><plugins><plugin>
+        <groupId>com.forwardmeasure.build</groupId>
+        <artifactId>forwardmeasure-java-policy-maven-plugin</artifactId>
+        <executions><execution><id>platform-version-policy</id><phase>validate</phase>
+          <goals><goal>check</goal></goals>
+        </execution></executions>
+      </plugin></plugins></build>
+    </profile>
+
+    <!--
+    Centralized here so every repo that inherits from this pom (directly or transitively) gets
+    correct -Pcontainer-image / -Dcontainer-image.push=true behavior without redeclaring it -
+    forwardmeasure-openworkflow had its own copy of the container-image.build override;
+    forwardmeasure-platform-operations and forwardmeasure-nlp had none at all, which meant their
+    Quarkus-based images (quarkus.container-image.build reads container-image.build) never
+    actually built when -Pcontainer-image was passed, let alone pushed - the property stayed at
+    this pom's own default (false) all the way down, since Maven properties are resolved per
+    module from its own ancestry, not shared globally across a reactor.
+    -->
+    <profile>
+      <!-- Unit tests only: the default tier, named for explicit use. -->
+      <id>unit-tests-only</id>
+      <properties>
+        <skipITs>true</skipITs>
+      </properties>
+    </profile>
+    <profile>
+      <!-- Unit and integration tests. -->
+      <id>full-suite</id>
+      <properties>
+        <skipITs>${skipTests}</skipITs>
+      </properties>
+    </profile>
+    <profile>
+      <id>container-image</id>
+      <properties>
+        <container-image.build>true</container-image.build>
+        <container-image.layers.skip>false</container-image.layers.skip>
+      </properties>
+      <!--
+      Image source revision: every image records the commit it was built from, so a test fixture
+      can refuse an image built from a different commit than the checkout that builds it
+      (forwardmeasure-testcontainers-images' LocalImageRevision). Two OCI labels:
+        - org.opencontainers.image.revision: the full HEAD commit of the git repository the module
+          lives in, with "-dirty" appended when that repository has uncommitted changes to tracked
+          files (git status in porcelain form, untracked files excluded, prints anything). Untracked
+          files do not count, so build or test output a repository does not ignore cannot mark an
+          image dirty; forwardmeasure-testcontainers-images reads a checkout's state the same way.
+        - org.opencontainers.image.source: that repository's name (the last path segment of its
+          origin URL, without ".git").
+      One Maven run spans many repositories (build.sh drives reactor.xml), so the revision is read
+      per module, by git from the module's own basedir, never once per reactor. Git is required:
+      a module outside a git checkout, or a repository without an origin remote, fails the build.
+      On the legacy route the labels go to the Docker daemon as the build API's "labels" query
+      parameter (fabric8 buildOptions; fabric8's own <labels> element only feeds the Dockerfile
+      fabric8 generates itself). fabric8's buildx route drops that option, so the same two values
+      also travel as the build arguments IMAGE_REVISION and IMAGE_SOURCE, and every image
+      Dockerfile ends with the ARG and LABEL lines that apply them. Maven merges this <image> into
+      each module's first <image>; every image module builds exactly one image.
+
+      No image is removed during the build (cleanup none). fabric8's default, "try", removes the
+      image a tag pointed to before as soon as the new one is built. With threads, that removal
+      runs while other modules' builds are still using the removed image's layers as their cache,
+      and those builds fail with "unable to find image sha256:...". build.sh removes the
+      superseded images once, after every module has built.
+      -->
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>io.fabric8</groupId>
+              <artifactId>docker-maven-plugin</artifactId>
+              <configuration>
+                <images>
+                  <image>
+                    <build>
+                      <cleanup>none</cleanup>
+                      <!-- fabric8's buildx route drops buildOptions' labels, so the two labels also
+                           travel as build arguments; every image Dockerfile ends with the ARG and
+                           LABEL lines that apply them (scripts/test_image_catalogue.py checks that). -->
+                      <args>
+                        <IMAGE_REVISION>${image.source.revision}</IMAGE_REVISION>
+                        <IMAGE_SOURCE>${image.source.repository}</IMAGE_SOURCE>
+                      </args>
+                      <buildOptions>
+                        <labels>{"org.opencontainers.image.revision":"${image.source.revision}","org.opencontainers.image.source":"${image.source.repository}"}</labels>
+                      </buildOptions>
+                    </build>
+                  </image>
+                </images>
+              </configuration>
+              <!-- Build with BuildKit, through fabric8's buildx route on the daemon's own builder
+                   ("default": no builder container). Without a platform fabric8 posts to the daemon's
+                   legacy builder, which is deprecated and takes seconds per Dockerfile step even when
+                   every step is cached (measured 13 Dec 2026, six unchanged engine images: 124 s
+                   against 25 to 43 s). -Dcontainer-image.buildx.platform= (empty) returns to the
+                   legacy route. Provenance attestations stay off so an image is one manifest whose
+                   digest is the local image ID, which the digest sync and install checks rely on.
+
+                   The buildx element is set on the build executions only, by their ids, and never in
+                   the shared configuration above: with it, fabric8's push goal would build the image a
+                   second time (a buildx build that pushes) and publish that build, not the image
+                   the build goal loaded and the tests ran against. Without it the push goal pushes
+                   the loaded image. Only configuration is declared here; each image module binds the
+                   goals itself, under one of these ids (scripts/test_image_catalogue.py checks that,
+                   so a module with another id cannot fall back to the legacy builder unnoticed). -->
+              <executions>
+                <execution>
+                  <id>build-container-image</id>
+                  <configuration>
+                    <images>
+                      <image>
+                        <build>
+                          <buildx>
+                            <builderName>default</builderName>
+                            <platforms>
+                              <platform>${container-image.buildx.platform}</platform>
+                            </platforms>
+                            <attestations>
+                              <provenance>false</provenance>
+                            </attestations>
+                          </buildx>
+                        </build>
+                      </image>
+                    </images>
+                  </configuration>
+                </execution>
+                <execution>
+                  <id>build-ner-image</id>
+                  <configuration>
+                    <images>
+                      <image>
+                        <build>
+                          <buildx>
+                            <builderName>default</builderName>
+                            <platforms>
+                              <platform>${container-image.buildx.platform}</platform>
+                            </platforms>
+                            <attestations>
+                              <provenance>false</provenance>
+                            </attestations>
+                          </buildx>
+                        </build>
+                      </image>
+                    </images>
+                  </configuration>
+                </execution>
+                <execution>
+                  <id>build-keycloak-image</id>
+                  <configuration>
+                    <images>
+                      <image>
+                        <build>
+                          <buildx>
+                            <builderName>default</builderName>
+                            <platforms>
+                              <platform>${container-image.buildx.platform}</platform>
+                            </platforms>
+                            <attestations>
+                              <provenance>false</provenance>
+                            </attestations>
+                          </buildx>
+                        </build>
+                      </image>
+                    </images>
+                  </configuration>
+                </execution>
+              </executions>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+        <plugins>
+          <!-- Every selected module writes one record, before anything is built, into build.sh's
+               run directory (-Dimage.release.run): the image it will build and whether this run
+               publishes it, or that it builds none. The first module also writes the list of
+               selected modules, so a missing record is told apart from a module without an image.
+               build.sh compares the records with what the Docker daemon and the registry report,
+               and records only images that pass. It is one of the plugins the build cache always
+               runs, so a restored module still writes its record. -->
+          <plugin>
+            <groupId>com.forwardmeasure.build</groupId>
+            <artifactId>forwardmeasure-java-policy-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>image-expectation</id>
+                <phase>validate</phase>
+                <goals>
+                  <goal>image-expectation</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>image-source-revision</id>
+                <phase>initialize</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <exportAntProperties>true</exportAntProperties>
+                  <target>
+                    <fail if="image.source.revision" message="image.source.revision is read from git for every module; it cannot be set" />
+                    <fail if="image.source.repository" message="image.source.repository is read from git for every module; it cannot be set" />
+                    <exec executable="git" dir="${project.basedir}" failonerror="false" outputproperty="image.source.head" errorproperty="image.source.head.error" resultproperty="image.source.head.result">
+                      <arg value="rev-parse" />
+                      <arg value="--verify" />
+                      <arg value="HEAD" />
+                    </exec>
+                    <fail message="${project.artifactId}: cannot read the git commit of ${project.basedir} for the image's revision label: ${image.source.head.error}">
+                      <condition>
+                        <not>
+                          <equals arg1="${image.source.head.result}" arg2="0" />
+                        </not>
+                      </condition>
+                    </fail>
+                    <exec executable="git" dir="${project.basedir}" failonerror="false" outputproperty="image.source.status" errorproperty="image.source.status.error" resultproperty="image.source.status.result">
+                      <arg value="status" />
+                      <arg value="--porcelain" />
+                      <arg value="--untracked-files=no" />
+                      <!-- deploy/ (helmfile values, the owner's pin files) never goes into an image. -->
+                      <arg value="--" />
+                      <arg value=":(top)" />
+                      <arg value=":(top,exclude)deploy" />
+                    </exec>
+                    <fail message="${project.artifactId}: cannot read the git status of ${project.basedir} for the image's revision label: ${image.source.status.error}">
+                      <condition>
+                        <not>
+                          <equals arg1="${image.source.status.result}" arg2="0" />
+                        </not>
+                      </condition>
+                    </fail>
+                    <exec executable="git" dir="${project.basedir}" failonerror="false" outputproperty="image.source.origin" errorproperty="image.source.origin.error" resultproperty="image.source.origin.result">
+                      <arg value="config" />
+                      <arg value="--get" />
+                      <arg value="remote.origin.url" />
+                    </exec>
+                    <fail message="${project.artifactId}: the git repository of ${project.basedir} has no origin remote, which names the image's source repository label ${image.source.origin.error}">
+                      <condition>
+                        <not>
+                          <equals arg1="${image.source.origin.result}" arg2="0" />
+                        </not>
+                      </condition>
+                    </fail>
+                    <condition property="image.source.dirty" value="-dirty" else="">
+                      <length string="${image.source.status}" when="greater" length="0" />
+                    </condition>
+                    <property name="image.source.revision" value="${image.source.head}${image.source.dirty}" />
+                    <basename property="image.source.repository" file="${image.source.origin}" suffix=".git" />
+                    <echo level="info" message="Image source: ${image.source.repository} ${image.source.revision}" />
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!--
+    Image layers: every image module (one with src/main/docker/Dockerfile.jvm) gets its libraries
+    in two directories, third-party and com.forwardmeasure*, so that its Dockerfile copies them as
+    two layers below the service's own code. Third-party libraries change only on dependency
+    upgrades; ours change far more often, and without the split every change to one of them
+    re-uploaded the whole dependency layer of every image.
+      - Quarkus: target/quarkus-app/lib is split into target/quarkus-lib-third-party (boot/ and
+        main/) and target/quarkus-lib-forwardmeasure (main/com.forwardmeasure*); both are copied
+        to /deployments/lib/, so the runtime tree is the same as before.
+      - Spring Boot: the repackaged jar gets the layers dependencies, forwardmeasure-dependencies,
+        spring-boot-loader, snapshot-dependencies and application, in that order, from
+        target/container-layers/spring-boot-layers.xml (written below).
+      - Dependency directory (Micronaut and plain-Java images): next to the module's own
+        target/dependency, the same runtime dependencies are copied to
+        target/dependency-third-party and target/dependency-forwardmeasure; both are copied to
+        /deployments/dependency/, so the jar manifest Class-Path is unchanged. These executions
+        are managed, so they apply only to modules that already declare maven-dependency-plugin
+        (the ones that build a dependency directory).
+    -->
+    <profile>
+      <id>container-image-layers</id>
+      <activation>
+        <file>
+          <exists>${basedir}/src/main/docker/Dockerfile.jvm</exists>
+        </file>
+      </activation>
+      <properties>
+        <!--
+        Whether an image module's own jar carries META-INF/maven (pom.xml and pom.properties).
+        Each repository's Quarkus parent sets this to false: Quarkus packages the application from
+        target/classes when the jar is built in the same run and from the jar when the build cache
+        restored it, and the descriptor is the only content the two do not share, so the image's
+        application layer differed between a cache miss and a cache hit. It is declared here and
+        not in the top-level properties so that a framework parent may set it; libraries have no
+        Dockerfile.jvm and keep their descriptors. The policy plugin's check goal fails a module
+        that runs quarkus:build with the descriptor still on.
+        -->
+        <container-image.jar.maven-descriptor>true</container-image.jar.maven-descriptor>
+      </properties>
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-jar-plugin</artifactId>
+              <configuration>
+                <archive>
+                  <addMavenDescriptor>${container-image.jar.maven-descriptor}</addMavenDescriptor>
+                </archive>
+              </configuration>
+            </plugin>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-dependency-plugin</artifactId>
+              <executions>
+                <execution>
+                  <id>container-layer-third-party-dependencies</id>
+                  <phase>prepare-package</phase>
+                  <goals>
+                    <goal>copy-dependencies</goal>
+                  </goals>
+                  <configuration>
+                    <skip>${container-image.layers.skip}</skip>
+                    <outputDirectory>${project.build.directory}/dependency-third-party</outputDirectory>
+                    <includeScope>runtime</includeScope>
+                    <!-- A prefix match: every com.forwardmeasure.* group. -->
+                    <excludeGroupIds>com.forwardmeasure</excludeGroupIds>
+                  </configuration>
+                </execution>
+                <execution>
+                  <id>container-layer-forwardmeasure-dependencies</id>
+                  <phase>prepare-package</phase>
+                  <goals>
+                    <goal>copy-dependencies</goal>
+                  </goals>
+                  <configuration>
+                    <skip>${container-image.layers.skip}</skip>
+                    <outputDirectory>${project.build.directory}/dependency-forwardmeasure</outputDirectory>
+                    <includeScope>runtime</includeScope>
+                    <includeGroupIds>com.forwardmeasure</includeGroupIds>
+                  </configuration>
+                </execution>
+              </executions>
+            </plugin>
+            <plugin>
+              <groupId>org.springframework.boot</groupId>
+              <artifactId>spring-boot-maven-plugin</artifactId>
+              <configuration>
+                <layers>
+                  <enabled>true</enabled>
+                  <configuration>${project.build.directory}/container-layers/spring-boot-layers.xml</configuration>
+                </layers>
+              </configuration>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+        <plugins>
+          <!--
+          Order anchors: quarkus-maven-plugin, then maven-antrun-plugin, then docker-maven-plugin,
+          none with executions of their own here. Maven runs same-phase executions in plugin order,
+          and a module inherits its parent's plugin order, with its own plugins placed before the
+          next plugin both declare. Declaring all three keeps the Quarkus split (package) after
+          quarkus:build (package) and before docker:build (package) in every image module.
+          -->
+          <plugin>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-maven-plugin</artifactId>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <!-- Read by spring-boot-maven-plugin's repackage (package); harmless elsewhere. -->
+                <id>container-layers-spring-boot</id>
+                <phase>prepare-package</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <mkdir dir="${project.build.directory}/container-layers" />
+                    <echo file="${project.build.directory}/container-layers/spring-boot-layers.xml"><![CDATA[<?xml version="1.0" encoding="UTF-8"?>
+<layers xmlns="http://www.springframework.org/schema/boot/layers">
+  <application>
+    <into layer="spring-boot-loader">
+      <include>org/springframework/boot/loader/**</include>
+    </into>
+    <into layer="application" />
+  </application>
+  <dependencies>
+    <into layer="forwardmeasure-dependencies">
+      <include>com.forwardmeasure*:*</include>
+    </into>
+    <into layer="snapshot-dependencies">
+      <include>*:*:*SNAPSHOT</include>
+    </into>
+    <into layer="dependencies" />
+  </dependencies>
+  <layerOrder>
+    <layer>dependencies</layer>
+    <layer>forwardmeasure-dependencies</layer>
+    <layer>spring-boot-loader</layer>
+    <layer>snapshot-dependencies</layer>
+    <layer>application</layer>
+  </layerOrder>
+</layers>
+]]></echo>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <!-- After quarkus:build and before docker:build, all in package; see the anchors above. -->
+                <id>container-layers-quarkus</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <skip>${container-image.layers.skip}</skip>
+                  <target>
+                    <delete dir="${project.build.directory}/quarkus-lib-third-party" quiet="true" />
+                    <delete dir="${project.build.directory}/quarkus-lib-forwardmeasure" quiet="true" />
+                    <copy todir="${project.build.directory}/quarkus-lib-third-party" preservelastmodified="true">
+                      <fileset dir="${project.build.directory}/quarkus-app/lib" erroronmissingdir="false">
+                        <exclude name="main/com.forwardmeasure*" />
+                      </fileset>
+                    </copy>
+                    <copy todir="${project.build.directory}/quarkus-lib-forwardmeasure" preservelastmodified="true">
+                      <fileset dir="${project.build.directory}/quarkus-app/lib" erroronmissingdir="false">
+                        <include name="main/com.forwardmeasure*" />
+                      </fileset>
+                    </copy>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>io.fabric8</groupId>
+            <artifactId>docker-maven-plugin</artifactId>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!--
+    Contracts images (docs/contract-bundling-design-2026-11-11.md, owner decision 2026-11-11):
+    contract files no longer travel inside Helm releases (Kubernetes caps a ConfigMap and Helm's
+    release Secret at 1 MiB). Each bundle that publishes contract files has one image module (one
+    with src/main/docker/Dockerfile.contracts) that assembles the files into target/contracts from
+    their single sources (the owner's specifications artifacts and build outputs, never copies kept
+    in git) before prepare-package, and builds and pushes its image in its own container-image
+    profile like every service image. This profile writes target/contracts/SHA256SUMS, one line per
+    file ("<sha256>  <file name>", the sha256sum format, in file-name order), which the workflow
+    bundle chart's upload Job verifies before it uploads anything (openworkflow-workflow-publisher).
+    The files are a flat list, as a bundle DID URL names a contract file by its file name alone: a
+    module that assembled none, lacks a file its contracts-image.required property names, or holds a
+    directory, fails the build.
+    -->
+    <profile>
+      <id>contracts-image</id>
+      <activation>
+        <file>
+          <exists>${basedir}/src/main/docker/Dockerfile.contracts</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>contracts-sha256sums</id>
+                <phase>prepare-package</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <property name="contracts.directory" location="${project.build.directory}/contracts" />
+                    <property name="contracts.sums" location="${project.build.directory}/contracts-sha256sums" />
+                    <delete file="${contracts.directory}/SHA256SUMS" quiet="true" />
+                    <fail message="${project.artifactId}: ${contracts.directory} holds no contract files; the module assembles them before prepare-package">
+                      <condition>
+                        <resourcecount when="equal" count="0">
+                          <fileset dir="${contracts.directory}" erroronmissingdir="false" />
+                        </resourcecount>
+                      </condition>
+                    </fail>
+                    <fail message="${project.artifactId}: ${contracts.directory} holds a directory; contract files are a flat list, named by file name alone">
+                      <condition>
+                        <resourcecount when="greater" count="0">
+                          <dirset dir="${contracts.directory}" includes="*" />
+                        </resourcecount>
+                      </condition>
+                    </fail>
+                    <!-- The files the module must hold (contracts-image.required, comma-separated file
+                         names): an unpack whose include matches nothing would otherwise go unseen. -->
+                    <fail unless="contracts-image.required" message="${project.artifactId} sets no contracts-image.required: the comma-separated file names its contracts image must hold" />
+                    <pathconvert property="contracts.missing" pathsep=", ">
+                      <restrict>
+                        <filelist dir="${contracts.directory}" files="${contracts-image.required}" />
+                        <not>
+                          <exists />
+                        </not>
+                      </restrict>
+                      <flattenmapper />
+                    </pathconvert>
+                    <fail message="${project.artifactId}: ${contracts.directory} lacks ${contracts.missing} (contracts-image.required)">
+                      <condition>
+                        <not>
+                          <equals arg1="${contracts.missing}" arg2="" />
+                        </not>
+                      </condition>
+                    </fail>
+                    <delete dir="${contracts.sums}" quiet="true" />
+                    <checksum algorithm="SHA-256" todir="${contracts.sums}" fileext=".sha256" pattern="{0}  {1}" forceoverwrite="yes">
+                      <fileset dir="${contracts.directory}" />
+                    </checksum>
+                    <concat destfile="${contracts.directory}/SHA256SUMS" fixlastline="yes">
+                      <sort>
+                        <fileset dir="${contracts.sums}" includes="*.sha256" />
+                      </sort>
+                    </concat>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>push-container-image</id>
+      <activation>
+        <property>
+          <name>container-image.push</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <docker.skip.push>false</docker.skip.push>
+      </properties>
+    </profile>
+    <profile>
+      <id>coverage</id>
+      <build>
+        <plugins>
+          <plugin>
+            <!--
+              Tests that run product JVMs inside containers or a K3s cluster inject this agent into
+              them (KubernetesTestContainer#withJacocoCoverage) and append what those JVMs record
+              to the module's own jacoco.exec, so image-based tests count toward coverage too.
+              prepare-agent below resolves the runtime jar into the local repository first.
+            -->
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <forwardmeasure.testcontainers.jacoco.agent>${settings.localRepository}/org/jacoco/org.jacoco.agent/${jacoco.version}/org.jacoco.agent-${jacoco.version}-runtime.jar</forwardmeasure.testcontainers.jacoco.agent>
+                <forwardmeasure.testcontainers.jacoco.output>${project.build.directory}/jacoco.exec</forwardmeasure.testcontainers.jacoco.output>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>com.forwardmeasure.build</groupId>
+            <artifactId>forwardmeasure-java-policy-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>require-coverage-data</id>
+                <phase>verify</phase>
+                <goals><goal>require-coverage-data</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>prepare-agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>report</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+                <configuration>
+                  <excludes>${forwardmeasure.coverage.generated.excludes}</excludes>
+                </configuration>
+              </execution>
+              <execution>
+                <id>enforce-module-coverage</id>
+                <phase>verify</phase>
+                <goals><goal>check</goal></goals>
+                <configuration>
+                  <skip>${forwardmeasure.coverage.module.skip}</skip>
+                  <excludes>${forwardmeasure.coverage.generated.excludes}</excludes>
+                  <rules>
+                    <rule>
+                      <element>BUNDLE</element>
+                      <limits>
+                        <limit>
+                          <counter>LINE</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>${jacoco.minimum.line.coverage}</minimum>
+                        </limit>
+                        <limit>
+                          <counter>BRANCH</counter>
+                          <value>COVEREDRATIO</value>
+                          <minimum>${jacoco.minimum.branch.coverage}</minimum>
+                        </limit>
+                      </limits>
+                    </rule>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>sbom</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.cyclonedx</groupId>
+            <artifactId>cyclonedx-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>make-aggregate-sbom</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>makeAggregateBom</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!-- Opt-in profile for attaching source and javadoc jars for public releases.
+           Signing and publishing credentials are supplied externally via ~/.m2/settings.xml or CI secrets. -->
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>
