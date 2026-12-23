@@ -57,7 +57,7 @@
             <artifactId>micronaut-serde-api</artifactId>
             <version>${micronaut.serde.version}</version>
         </dependency>
-        <!-- With the processors below, for forwardmeasure-platform-api-contracts: the platform's shared
+        <!-- With the processors below, for forwardmeasure-core-api-contracts: the platform's shared
              models carry their own Micronaut serde and validation introspection, built from source as
              a Micronaut module builds it (the serde processor without the Java source generator, as the
              Micronaut BOM has it). A Micronaut BOM, imported first, manages each of these itself. -->
