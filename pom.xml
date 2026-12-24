@@ -146,6 +146,9 @@
     <guava.j2objc.version>3.1</guava.j2objc.version>
     <gson.version>2.13.2</gson.version>
     <errorprone.annotations.version>2.50.0</errorprone.annotations.version>
+    <errorprone.version>2.50.0</errorprone.version>
+    <nullaway.version>0.14.4</nullaway.version>
+    <jspecify.version>1.0.0</jspecify.version>
     <lz4.java.version>1.11.4</lz4.java.version>
     <jnats.version>2.26.4</jnats.version>
     <bouncycastle.version>1.86</bouncycastle.version>
@@ -832,6 +835,24 @@
       <plugin>
         <groupId>io.smallrye</groupId>
         <artifactId>jandex-maven-plugin</artifactId>
+        <configuration>
+          <!-- Shared neutral jars (e.g. forwardmeasure-core-api-contracts) run Micronaut's
+               annotation processors at compile time so Micronaut deployments get full model
+               introspection. Exclude Micronaut's generated $*.class introspection/definition
+               types from Jandex so Quarkus ArC never tries to index Micronaut superclasses
+               that are intentionally absent from Quarkus classpaths. -->
+          <fileSets>
+            <fileSet>
+              <directory>${project.build.outputDirectory}</directory>
+              <includes>
+                <include>**/*.class</include>
+              </includes>
+              <excludes>
+                <exclude>**/$*.class</exclude>
+              </excludes>
+            </fileSet>
+          </fileSets>
+        </configuration>
         <executions>
           <execution>
             <id>make-index</id>
@@ -845,6 +866,57 @@
   </build>
   <profiles>
     <!-- Bootstrap is only for building/installing the policy plugin before its first use. -->
+    <profile>
+      <id>nullaway</id>
+      <activation>
+        <file>
+          <exists>${basedir}/.nullaway</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>default-compile</id>
+                <configuration>
+                  <fork>true</fork>
+                  <compilerArgs combine.children="append">
+                    <arg>-XDcompilePolicy=simple</arg>
+                    <arg>--should-stop=ifError=FLOW</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                    <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                    <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                    <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                    <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:AcknowledgeRestrictiveAnnotations=true</arg>
+                  </compilerArgs>
+                  <annotationProcessorPaths combine.children="append">
+                    <path>
+                      <groupId>com.google.errorprone</groupId>
+                      <artifactId>error_prone_core</artifactId>
+                      <version>${errorprone.version}</version>
+                    </path>
+                    <path>
+                      <groupId>com.uber.nullaway</groupId>
+                      <artifactId>nullaway</artifactId>
+                      <version>${nullaway.version}</version>
+                    </path>
+                  </annotationProcessorPaths>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <profile>
       <id>platform-version-policy</id>
       <activation><property><name>!platform.policy.bootstrap</name></property></activation>

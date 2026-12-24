@@ -35,6 +35,11 @@
     version itself.
     -->
 
+    <properties>
+        <!-- Spring modules never run inside Quarkus; skip Jandex indexing. -->
+        <jandex.skip>true</jandex.skip>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>

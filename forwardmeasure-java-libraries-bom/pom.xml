@@ -503,6 +503,11 @@
               <version>${errorprone.annotations.version}</version>
             </dependency>
             <dependency>
+              <groupId>org.jspecify</groupId>
+              <artifactId>jspecify</artifactId>
+              <version>${jspecify.version}</version>
+            </dependency>
+            <dependency>
               <groupId>org.apache.pekko</groupId>
               <artifactId>pekko-management_${scala.binary.version}</artifactId>
               <version>${pekko.management.version}</version>

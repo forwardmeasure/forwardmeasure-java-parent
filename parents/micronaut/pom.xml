@@ -35,6 +35,12 @@
     version itself.
     -->
 
+    <properties>
+        <!-- Micronaut modules (and shared Micronaut-introspected model DTO jars) contain no Quarkus
+             CDI beans, JPA entities, or JAX-RS resources; skip Jandex indexing. -->
+        <jandex.skip>true</jandex.skip>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
