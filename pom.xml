@@ -123,7 +123,7 @@
     <dropwizard.metrics.version>4.2.40</dropwizard.metrics.version>
     <!-- Itineris graph engine (forwardmeasure-itineris). TinkerPop moves to 4.0 with the engine's
          TinkerPop 4 migration. -->
-    <tinkerpop.version>3.8.2</tinkerpop.version>
+    <tinkerpop.version>3.8.3</tinkerpop.version>
     <hppc.version>0.10.0</hppc.version>
     <vavr.version>1.0.1</vavr.version>
     <commons-configuration2.version>2.15.1</commons-configuration2.version>
