@@ -201,7 +201,7 @@
     <commons-text.version>1.15.0</commons-text.version>
     <saxon.version>13.1</saxon.version>
     <commons-compress.version>1.28.0</commons-compress.version>
-    <icu4j.version>78.3</icu4j.version>
+    <icu4j.version>79.1</icu4j.version>
     <jayway-json-path.version>2.10.0</jayway-json-path.version>
     <httpclient5.version>5.6.4</httpclient5.version>
     <!-- Apicurio Registry Java SDK; matches the platform's registry (environments/image-versions.yaml). -->
