@@ -159,7 +159,7 @@
          pins lettuce.quarkus.version (6.x, the line that runs on Quarkus's Netty 4.1); Spring and
          Micronaut ship 7.x. -->
     <lettuce.version>6.5.5.RELEASE</lettuce.version>
-    <pulsar.version>4.2.4</pulsar.version>
+    <pulsar.version>5.0.2</pulsar.version>
     <aws.sdk.version>2.54.3</aws.sdk.version>
     <!-- google.pubsub.version (a standalone pin) removed 2026-09-14: this and
          forwardmeasure-object-storage-gcs's own separately-imported com.google.cloud:libraries-bom
